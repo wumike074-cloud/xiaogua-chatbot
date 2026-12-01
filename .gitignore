@@ -2,3 +2,7 @@
 .netlify
 node_modules/
 .wrangler/
+# Internal document metadata stays local; never commit it to the public repository.
+desktop/library-catalog.local.json
+desktop/library-content-index.local.json
+desktop/spline-data.local.json

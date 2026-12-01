@@ -1,0 +1,12 @@
+{
+  "payload": {
+    "schema": 1,
+    "revision": "2026-12-01T03:22:32.405Z",
+    "file": "snapshot-5e9a4ecdd583199aab5854922af1f62d4dddc86ff930e6942259746c46cb8ace.json",
+    "sha256": "5e9a4ecdd583199aab5854922af1f62d4dddc86ff930e6942259746c46cb8ace",
+    "bytes": 2236432,
+    "snCount": 17330,
+    "orderCount": 2724
+  },
+  "signature": "QE+f/dDVpBxBbxqCmtWnE9VCqKU0EcyM+XeSPNhK30AOnTdDVHOQZeedKeipxv5FpBjgBn/bPeHPkgji1qaRAg=="
+}

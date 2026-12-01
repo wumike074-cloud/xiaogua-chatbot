@@ -1,0 +1,20 @@
+{
+  "name": "xiaogua-tool-desktop",
+  "version": "1.1.2",
+  "description": "小瓜 Tool Windows 查询客户端",
+  "author": "Xiaogua Tool",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "stage": "node stage-site.cjs",
+    "pack": "npm run stage && electron-builder --win nsis --x64 --publish never --config electron-builder.cjs",
+    "start": "npm run stage && electron ."
+  },
+  "dependencies": {
+    "electron-updater": "7.0.0-alpha.14"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "27.0.0-alpha.15"
+  }
+}
