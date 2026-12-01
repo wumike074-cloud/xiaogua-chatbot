@@ -4818,6 +4818,9 @@ function detectOrderQuery(query) {
   return null;
 }
 
+function renderCopyValue(value, kind, chip = false) {
+  return window.XGCopy ? window.XGCopy.markup(String(value), kind, chip) : escapeHtml(String(value));
+}
 function renderOrderResult(result) {
   if (result.sns && result.sns.length > 0) {
     // Group SNs by device type
@@ -4837,12 +4840,12 @@ function renderOrderResult(result) {
     const deviceKeys = Object.keys(groups).sort();
     deviceKeys.forEach(dev => {
       const sns = groups[dev];
-      const snBadges = sns.map(s => '<span style="display:inline-block;margin:3px 5px;padding:4px 12px;background:#e8f0fe;border-radius:8px;font-size:14px;font-weight:700">' + escapeHtml(s) + '</span>').join('');
+      const snBadges = sns.map(s => renderCopyValue(s, 'SN', true)).join('');
       groupsHtml += '<div style="margin-bottom:8px"><span style="font-weight:600;color:var(--primary)">' + escapeHtml(dev) + '</span> <span style="color:#999;font-size:11px">(' + sns.length + '台)</span><br>' + snBadges + '</div>';
     });
 
     return '<div style="background:#f8f9fa;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6">' +
-      '<div style="font-weight:700;margin-bottom:8px">订单 <span style="color:var(--primary);font-size:16px">' + escapeHtml(result.order) + '</span> 共 <span style="color:var(--primary)">' + result.sns.length + '</span> 个SN</div>' +
+      '<div style="font-weight:700;margin-bottom:8px">订单 <span style="color:var(--primary);font-size:16px">' + renderCopyValue(result.order, '订单号') + '</span> 共 <span style="color:var(--primary)">' + result.sns.length + '</span> 个SN</div>' +
       groupsHtml +
     '</div>';
   } else {
@@ -4931,7 +4934,7 @@ function renderSNResult(results) {
     let html = '<div style="background:#f8f9fa;border-radius:10px;padding:14px 16px;font-size:13px;line-height:1.6">';
 
     if (order) {
-      html += '<div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px">' + escapeHtml(order) + '</div>';
+      html += '<div style="font-size:20px;font-weight:700;color:var(--primary);margin-bottom:4px">' + renderCopyValue(order, '订单号') + '</div>';
     } else {
       html += '<div style="font-size:15px;font-weight:700;color:#ea4335;margin-bottom:4px">未找到订单号</div>';
     }
@@ -4942,7 +4945,7 @@ function renderSNResult(results) {
     if (date) parts.push('发货: ' + escapeHtml(date));
     if (parts.length) html += '<div style="font-size:12px;color:#666">' + parts.join(" &nbsp;|&nbsp; ") + '</div>';
 
-    html += '<div style="margin-top:8px;font-size:11px;color:#999">SN: ' + escapeHtml(r.sn) + '</div>';
+    html += '<div class="xg-sn-id" style="margin-top:8px;font-size:11px;color:#999">SN: ' + renderCopyValue(r.sn, 'SN') + '</div>';
     html += '</div>';
     addMessage("bot", html, { confidence: 100, entryId: "sn_" + r.sn, raw: true });
   } else {
@@ -4954,8 +4957,8 @@ function renderSNResult(results) {
       const country = info[2] || "";
       const date = info[3] || "";
       html += '<div style="margin:4px 0;padding:6px 10px;background:#f8f9fa;border-radius:6px;font-size:12px">';
-      html += '<span style="font-family:monospace;color:var(--primary);font-weight:600">' + escapeHtml(r.sn) + '</span>';
-      if (order) html += ' &nbsp;→&nbsp; ' + escapeHtml(order);
+      html += '<span style="font-family:monospace;color:var(--primary);font-weight:600">' + renderCopyValue(r.sn, 'SN') + '</span>';
+      if (order) html += ' &nbsp;→&nbsp; ' + renderCopyValue(order, '订单号');
       if (device) html += ' &nbsp;|&nbsp; ' + escapeHtml(device);
       if (country) html += ' &nbsp;|&nbsp; ' + escapeHtml(country);
       if (date) html += ' &nbsp;|&nbsp; ' + escapeHtml(date);

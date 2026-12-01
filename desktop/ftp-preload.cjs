@@ -1,4 +1,8 @@
 const { contextBridge, ipcRenderer } = require('electron');
+contextBridge.exposeInMainWorld('xiaoguaDesktop', {
+  copy: text => ipcRenderer.invoke('xiaogua:clipboard-write', text),
+  action: action => ipcRenderer.invoke('xiaogua:desktop-action', action),
+});
 contextBridge.exposeInMainWorld('xiaoguaFtp', {
   check: () => ipcRenderer.invoke('xiaogua:ftp-check'),
   open: () => ipcRenderer.invoke('xiaogua:ftp-open'),

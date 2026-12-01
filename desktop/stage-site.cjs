@@ -47,7 +47,12 @@ const splinePath=path.join(__dirname,'spline-data.local.json');
 const splineJSON=JSON.stringify(fs.existsSync(splinePath)?JSON.parse(fs.readFileSync(splinePath,'utf8')):null).replace(/</g,'\\u003c');
 html=html.replace('</head>',()=>`<script>window.XG_SPLINE=${splineJSON};</script>\n</head>`);
 html = html.replace('</head>', () => `<script>${workbench('library-title.js')}</script>\n</head>`);
-html = html.replace(/<\/body>\s*<\/html>\s*$/, () => `<script>window.XG_LIBRARY=${catalogJSON};</script>\n<script>${workbench('library-review-store.js')}</script>\n<script>${workbench('library-search.js')}</script>\n<script>${workbench('workbench.js')}</script>\n</body>\n</html>\n`);
+const previewVersion=process.env.XIAOGUA_BUILD_VERSION||require('./package.json').version;
+const buildTrack=process.env.XIAOGUA_BUILD_TRACK||'preview';
+assert(/^\d+\.\d+\.\d+$/.test(previewVersion));
+html = html.replace(/<\/body>\s*<\/html>\s*$/, () => `<script>window.XG_PREVIEW_VERSION=${JSON.stringify(previewVersion)};window.XG_BUILD_TRACK=${JSON.stringify(buildTrack)};</script>\n<script>${workbench('workbench-icons.js')}</script>\n<script>${workbench('workbench-motion.js')}</script>\n<script>${workbench('workbench-copy.js')}</script>\n<script>${workbench('workbench-help.js')}</script>\n<script>window.XG_LIBRARY=${catalogJSON};</script>\n<script>${workbench('library-review-store.js')}</script>\n<script>${workbench('library-search.js')}</script>\n<script>${workbench('workbench.js')}</script>\n</body>\n</html>\n`);
+if(buildTrack==='preview')html = html.replace('<title>小瓜 Tool</title>', '<title>小瓜 Tool · UI 预览</title>');
+html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]+>/, '');
 
 fs.mkdirSync(target, { recursive: true });
 html = html.replace(/<\/body>\s*<\/html>\s*$/, () => `<script>${workbench('spline-search.js')}</script>\n<script>${workbench('spline-workbench.js')}</script>\n<script>${workbench('ftp-workbench.js')}</script>\n</body>\n</html>`);

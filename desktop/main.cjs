@@ -1,9 +1,10 @@
-const { app, autoUpdater, BrowserWindow, Menu, Tray, dialog, protocol, session, shell, ipcMain } = require('electron');
+const { app, autoUpdater, BrowserWindow, Menu, Tray, dialog, protocol, session, shell, ipcMain, clipboard } = require('electron');
 const { readFile } = require('node:fs/promises');
 const path = require('node:path');
 const { createUpdates } = require('./updates.cjs');
 const { QueryDataStore } = require('./query-data.cjs');
 const { xiaoguaTrack: track = 'preview', xiaoguaAppId: appId = 'com.xiaogua.tool.preview' } = require('./package.json');
+const displayName = track === 'preview' ? '小瓜 Tool · UI 预览' : '小瓜 Tool';
 
 const home = 'xiaogua://app/';
 let queryData;
@@ -63,7 +64,7 @@ function handleNavigation(contents) {
 function createWindow() {
   const window = new BrowserWindow({
     width: 1060, height: 830, minWidth: 480, minHeight: 520,
-    title: '小瓜 Tool', icon, show: false,
+    title: displayName, icon, show: false,
     webPreferences: { preload:path.join(__dirname,'ftp-preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false },
   });
   if (process.platform === 'win32') {
@@ -117,6 +118,12 @@ if (!app.requestSingleInstanceLock()) {
       if (event.senderFrame !== event.sender.mainFrame || event.senderFrame.url !== home) throw Error('Forbidden');
       return queryData.getSnapshot();
     });
+    const trustedMain = event => event.senderFrame === event.sender.mainFrame && event.senderFrame.url === home;
+    ipcMain.handle('xiaogua:clipboard-write', (event, text) => {
+      if (!trustedMain(event)) throw Error('Forbidden');
+      if (typeof text !== 'string' || !text || text.length > 4096 || text.includes('\0')) throw Error('Invalid clipboard text');
+      clipboard.writeText(text); return true;
+    });
     async function syncData(manual = false) {
       try {
         const result = await queryData.refresh();
@@ -137,7 +144,7 @@ if (!app.requestSingleInstanceLock()) {
     session.defaultSession.setPermissionCheckHandler(() => false);
     window = createWindow();
     tray = new Tray(icon);
-    tray.setToolTip('小瓜 Tool');
+    tray.setToolTip(displayName);
     tray.setContextMenu(Menu.buildFromTemplate([
       { label: '打开小瓜 Tool', click: showWindow },
       { type: 'separator' },
@@ -150,14 +157,23 @@ if (!app.requestSingleInstanceLock()) {
       window.hide();
     });
     const updates = createUpdates({ app, dialog, track, getWindow: () => window });
+    const showAbout = () => dialog.showMessageBox(window, {
+      message: '小瓜 Tool', detail: `版本 ${app.getVersion()}${track === 'preview' ? '（预览版）' : ''}`,
+    });
+    ipcMain.handle('xiaogua:desktop-action', async (event, action) => {
+      if (!trustedMain(event)) throw Error('Forbidden');
+      if (action === 'sync-data') await syncData(true);
+      else if (action === 'check-update') await updates.check(true);
+      else if (action === 'about') await showAbout();
+      else throw Error('Unknown desktop action');
+      return true;
+    });
     Menu.setApplicationMenu(Menu.buildFromTemplate([
       { label: '编辑', submenu: [{ role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
       { label: '帮助', submenu: [
         { label: '同步查询数据', click: () => void syncData(true) },
         { label: '检查更新', click: () => void updates.check(true) },
-        { label: '关于小瓜 Tool', click: () => void dialog.showMessageBox(window, {
-          message: '小瓜 Tool', detail: `版本 ${app.getVersion()}${track === 'preview' ? '（预览版）' : ''}`,
-        }) },
+        { label: '关于小瓜 Tool', click: () => void showAbout() },
       ] },
     ]));
     setTimeout(() => void syncData(), 2000).unref();

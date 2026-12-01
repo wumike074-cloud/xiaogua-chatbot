@@ -15,17 +15,23 @@
     if(window.xiaoguaFtp){await window.xiaoguaFtp.open();return;}
     const mixed=url.protocol==='http:' && !['http:','file:'].includes(location.protocol);
     frame.hidden=true;
-    $('xg-ftp-status').textContent='正在检查公司内网连接…';dialog.showModal();
+    dialog.dataset.state='loading';
+    $('xg-ftp-retry').hidden=true;
+    $('xg-ftp-status').textContent='正在检查公司内网连接…';if(!dialog.open)dialog.showModal();
     try{
       if(mixed)throw Error('mixed');
       const result=await fetch(url.origin+'/api/list',{mode:'no-cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(4500)});
       if(result.type!=='opaque' && !result.ok)throw Error('offline');
     }catch{
-      $('xg-ftp-status').textContent=mixed?'当前浏览器无法直接检查内网，请连接公司 WiFi 后点击下方按钮打开原网站。':'请连接公司 WiFi。如果已连接，请确认内网资料站正在运行。';return;
+      dialog.dataset.state='unavailable';
+      $('xg-ftp-retry').hidden=false;
+      $('xg-ftp-status').textContent=mixed?'请连接公司网络，在浏览器中打开 FTP。':'暂时无法连接 FTP，请检查公司网络后重试。';return;
     }
     frame.hidden=false;
+    dialog.dataset.state='ready';
     if(!mixed && !frame.src) frame.src=url.href;
     $('xg-ftp-status').textContent=mixed ? '当前环境无法嵌入这个 HTTP 站点，请点击下方按钮打开原网站。' : '原网站在下方显示；如无法显示或下载，请点击“打开原 FTP 网站”。';
   };
   $('xg-ftp-close').onclick=()=>dialog.close();
+  $('xg-ftp-retry').onclick=()=>{$('xg-ftp-open').onclick();};
 })();

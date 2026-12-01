@@ -2,22 +2,25 @@
   const panels = [...document.querySelectorAll('[data-panel]')];
   const nav = [...document.querySelectorAll('.xg-sidebar nav [data-view]')];
   const main = document.querySelector('.xg-main');
-  for (const arrow of document.querySelectorAll('.xg-card-open')) arrow.textContent = '';
+  let activeView = 'home';
   for (const button of document.querySelectorAll('[data-view]')) {
     button.addEventListener('click', () => {
       const next = button.dataset.view;
+      const changed = activeView !== next;
       for (const panel of panels) panel.hidden = panel.dataset.panel !== next;
       for (const item of nav) {
         if (item.dataset.view === next) item.setAttribute('aria-current', 'page');
         else item.removeAttribute('aria-current');
       }
       main.scrollTop = 0;
-      if (next === 'sn') document.getElementById('userInput').focus();
+      activeView = next;
+      if (next === 'sn') document.getElementById('userInput').focus({ preventScroll: true });
       else if (!button.closest('nav')) {
         const heading = panels.find(panel => panel.dataset.panel === next)?.querySelector('h1');
         heading?.setAttribute('tabindex', '-1');
         heading?.focus({ preventScroll: true });
       }
+      if (changed) window.XGMotion?.reveal(panels.find(panel => panel.dataset.panel === next), next === 'sn' ? 0 : 6, next === 'sn' ? 120 : 180);
     });
   }
 
@@ -42,8 +45,8 @@
         const bounds = tile.getBoundingClientRect();
         const x = limit(((pointerX - bounds.left) / bounds.width) * 2 - 1);
         const y = limit(((pointerY - bounds.top) / bounds.height) * 2 - 1);
-        tile.style.setProperty('--xg-tilt-x', `${-y * 5}deg`);
-        tile.style.setProperty('--xg-tilt-y', `${x * 6}deg`);
+        tile.style.setProperty('--xg-tilt-x', `${-y * 1.5}deg`);
+        tile.style.setProperty('--xg-tilt-y', `${x * 2}deg`);
         tile.dataset.tilting = '';
       });
     });
@@ -75,12 +78,13 @@
     for (const doc of next) {
       const row = element('li');
       const info = element('div');
-      info.append(element('h2', doc.name));
+      const icon=element('span',null,'xg-document-icon');icon.setAttribute('aria-hidden','true');icon.append(window.XGIcons.create('file'));
+      const title=element('h2',doc.name);title.title=doc.name;info.append(title);
       const actions = element('div', '', 'xg-library-actions');
       if (doc.cloud && window.XGFtpLibrary) {
         const download = element('button','下载'); download.className = 'xg-secondary';
         download.addEventListener('click',() => window.XGFtpLibrary.download(doc));
-        actions.append(download); row.append(info,actions); list.append(row); continue;
+        actions.append(download); row.append(icon,info,actions); list.append(row); continue;
       }
       const previewable = doc.source === 'official' || /\.(?:pdf|png|jpe?g|webp|gif|bmp|mp4|webm|mp3|wav|txt|md|csv|json)$/i.test(doc.name);
       for (const [label, url] of [...(previewable ? [['打开',doc.url]] : []), ['下载',doc.download]]) {
@@ -90,7 +94,7 @@
         link.setAttribute('aria-label', `${label} ${doc.name}`);
         actions.append(link);
       }
-      row.append(info, actions); list.append(row);
+      row.append(icon, info, actions); list.append(row);
     }
     shown += next.length;
     more.hidden = shown >= matches.length;
@@ -110,6 +114,7 @@
     matches = window.XGLibrarySearch.search(reviewStore.apply(documents, reviews), model, library.elements.source.value);
     status.textContent = matches.length ? '' : '未找到相关资料';status.hidden=matches.length>0;
     showMore();
+    window.XGMotion?.reveal(document.getElementById('xg-library-results'),4,120);
   }
   library.addEventListener('submit', event => {
     event.preventDefault();

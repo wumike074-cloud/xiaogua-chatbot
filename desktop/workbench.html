@@ -2,21 +2,29 @@
   <aside class="xg-sidebar">
     <button class="xg-brand" data-view="home"><img src="bot-avatar.png" alt=""><span>小瓜 Tool</span></button>
     <nav aria-label="主导航">
-      <button data-view="home" aria-current="page">概览</button>
-      <button data-view="sn">查询 SN／订单</button>
-      <button data-view="spline">查询花键</button>
-      <button data-view="library">查询资料</button>
-      <button data-view="ftp">FTP 文件库</button>
+      <button class="xg-nav-home" data-view="home" aria-current="page"><span class="xg-nav-icon" data-icon="home" aria-hidden="true"></span><span>工作台</span></button>
+      <button data-view="sn"><span class="xg-nav-icon" data-icon="scan" aria-hidden="true"></span><span>查询 SN／订单</span></button>
+      <button data-view="spline"><span class="xg-nav-icon" data-icon="spline" aria-hidden="true"></span><span>查询花键</span></button>
+      <button data-view="library"><span class="xg-nav-icon" data-icon="library" aria-hidden="true"></span><span>查询资料</span></button>
+      <button class="xg-nav-ftp" data-view="ftp"><span class="xg-nav-icon" data-icon="folder" aria-hidden="true"></span><span>FTP 文件库</span></button>
     </nav>
+    <div class="xg-sidebar-footer">
+      <button class="xg-help-trigger" id="xg-help-trigger" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="xg-help-menu"><span class="xg-nav-icon" data-icon="help" aria-hidden="true"></span><span>帮助</span></button>
+      <div class="xg-help-menu" id="xg-help-menu" role="menu" aria-labelledby="xg-help-trigger" hidden>
+        <button type="button" role="menuitem" data-desktop-action="sync-data">同步查询数据</button>
+        <button type="button" role="menuitem" data-desktop-action="check-update">检查更新</button>
+        <button type="button" role="menuitem" data-desktop-action="about">版本信息</button>
+      </div>
+    </div>
   </aside>
   <main class="xg-main">
     <section class="xg-page" data-panel="home" aria-labelledby="xg-home-title">
       <header class="xg-heading"><h1 id="xg-home-title">查询工作台</h1></header>
       <div class="xg-cards">
-        <div class="xg-tile xg-tile-primary"><button class="xg-card xg-card-primary" data-view="sn"><span class="xg-card-copy"><strong>查询 SN／订单</strong><span>设备序列号与订单发货记录</span></span><span class="xg-card-avatar" aria-hidden="true"><img src="bot-avatar.png" alt=""></span><span class="xg-card-open" aria-hidden="true">›</span></button></div>
-        <div class="xg-tile"><button class="xg-card" data-view="spline"><span class="xg-symbol" aria-hidden="true">⚙</span><span class="xg-card-copy"><strong>查询花键</strong><span>SAgro200、SAgro180 · 按尺寸或车辆</span></span><span class="xg-card-open" aria-hidden="true">›</span></button></div>
-        <div class="xg-tile"><button class="xg-card" data-view="library"><span class="xg-symbol" aria-hidden="true">▤</span><span class="xg-card-copy"><strong>查询资料</strong><span>按产品型号查找相关资料</span></span><span class="xg-card-open" aria-hidden="true">›</span></button></div>
-        <div class="xg-tile"><button class="xg-card" data-view="ftp"><span class="xg-symbol" aria-hidden="true">▥</span><span class="xg-card-copy"><strong>FTP 文件库</strong><span>浏览目录、搜索和下载文件</span></span><span class="xg-card-open" aria-hidden="true">›</span></button></div>
+        <div class="xg-tile xg-tile-primary"><button class="xg-card xg-card-primary" data-view="sn"><span class="xg-card-copy"><strong>查询 SN／订单</strong><span>设备序列号与订单发货记录</span></span><span class="xg-card-avatar" aria-hidden="true"><img src="bot-avatar.png" alt=""></span><span class="xg-card-open" data-icon="arrow" aria-hidden="true"></span></button></div>
+        <div class="xg-tile"><button class="xg-card" data-view="spline"><span class="xg-symbol" data-icon="spline" aria-hidden="true"></span><span class="xg-card-copy"><strong>查询花键</strong><span>SAgro200、SAgro180 · 尺寸或车辆</span></span><span class="xg-card-open" data-icon="arrow" aria-hidden="true"></span></button></div>
+        <div class="xg-tile"><button class="xg-card" data-view="library"><span class="xg-symbol" data-icon="library" aria-hidden="true"></span><span class="xg-card-copy"><strong>查询资料</strong><span>按产品型号查找相关资料</span></span><span class="xg-card-open" data-icon="arrow" aria-hidden="true"></span></button></div>
+        <div class="xg-tile"><button class="xg-card" data-view="ftp"><span class="xg-symbol" data-icon="folder" aria-hidden="true"></span><span class="xg-card-copy"><strong>FTP 文件库</strong><span>浏览文件夹、搜索与下载</span></span><span class="xg-card-open" data-icon="arrow" aria-hidden="true"></span></button></div>
       </div>
     </section>
     <section class="xg-page xg-chat" data-panel="sn" aria-label="查询 SN／订单" hidden>
@@ -50,10 +58,9 @@
     <section class="xg-page" data-panel="library" aria-labelledby="xg-library-title" hidden>
       <div class="xg-heading"><h1 id="xg-library-title">查询资料</h1></div>
       <form class="xg-form" id="xg-library-form">
-        <label for="xg-library-model">产品型号</label>
-        <div class="xg-search"><input id="xg-library-model" name="model" placeholder="例如 SAgro200、X1 Lite，也可输入文件关键词"><button class="xg-primary" type="submit">查询资料</button><button class="xg-secondary" type="button" id="xg-library-all">全部资料</button></div>
-        <label for="xg-library-source">资料来源</label>
-        <select id="xg-library-source" name="source"><option value="all">全部来源</option><option value="internal">内网资料库</option><option value="official">官网产品彩页</option></select>
+        <div class="xg-library-query-field"><label for="xg-library-model">产品型号</label><input id="xg-library-model" name="model" placeholder="例如 X1 说明书"></div>
+        <div class="xg-library-source-field"><label for="xg-library-source">资料来源</label><select id="xg-library-source" name="source"><option value="all">全部来源</option><option value="internal">内网资料库</option><option value="official">官网产品彩页</option></select></div>
+        <button class="xg-primary" type="submit">查询资料</button><button class="xg-secondary" type="button" id="xg-library-all">全部资料</button>
       </form>
       <div class="xg-library-review-tools" hidden><button class="xg-secondary" type="button" id="xg-library-import">导入资料标注</button><input type="file" id="xg-library-import-file" accept=".json,application/json" hidden><p id="xg-library-review-status" role="status" class="xg-library-note"></p></div>
       <div class="xg-result" id="xg-library-results" hidden><p role="status" id="xg-library-status"></p><ul id="xg-library-list" class="xg-library-list"></ul><button class="xg-secondary" id="xg-library-more" type="button" hidden>显示更多</button></div>
@@ -61,7 +68,8 @@
     <section class="xg-page" data-panel="ftp" aria-labelledby="xg-ftp-title" hidden>
       <div class="xg-heading"><h1 id="xg-ftp-title">FTP 文件库</h1><p>保留原资料站的文件夹、目录和文件操作。</p></div>
       <div class="xg-form"><p id="xg-ftp-connection">请连接公司网络后访问 FTP 资料站。</p><div class="xg-search"><button class="xg-primary" id="xg-ftp-open" type="button">进入 FTP</button><a class="xg-secondary" id="xg-ftp-external" target="_blank" rel="noopener noreferrer">在浏览器中打开</a></div></div>
-      <dialog id="xg-ftp-dialog" class="xg-ftp-dialog" aria-labelledby="xg-ftp-dialog-title"><div class="xg-ftp-dialog-bar"><strong id="xg-ftp-dialog-title">FTP 文件库</strong><button type="button" class="xg-secondary" id="xg-ftp-close" autofocus>关闭</button></div><p class="xg-library-note" id="xg-ftp-status" role="status"></p><iframe id="xg-ftp-frame" title="原 FTP 资料站" hidden></iframe><a id="xg-ftp-fallback" class="xg-secondary" target="_blank" rel="noopener noreferrer">打开原 FTP 网站</a></dialog>
+      <dialog id="xg-ftp-dialog" class="xg-ftp-dialog" aria-labelledby="xg-ftp-dialog-title"><div class="xg-ftp-dialog-bar"><strong id="xg-ftp-dialog-title">FTP 文件库</strong><button type="button" class="xg-secondary" id="xg-ftp-close" autofocus>关闭</button></div><p class="xg-library-note" id="xg-ftp-status" role="status"></p><button type="button" class="xg-secondary" id="xg-ftp-retry" hidden>重试连接</button><iframe id="xg-ftp-frame" title="原 FTP 资料站" hidden></iframe><a id="xg-ftp-fallback" class="xg-secondary" target="_blank" rel="noopener noreferrer">打开原 FTP 网站</a></dialog>
     </section>
   </main>
+  <dialog class="xg-help-dialog" id="xg-help-dialog" aria-labelledby="xg-help-dialog-title"><img src="bot-avatar.png" alt=""><h2 id="xg-help-dialog-title"></h2><p id="xg-help-dialog-detail"></p><button class="xg-primary" id="xg-help-dialog-close" type="button" autofocus>关闭</button></dialog>
 </div>
