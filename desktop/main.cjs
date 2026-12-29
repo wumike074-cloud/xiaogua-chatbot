@@ -138,7 +138,7 @@ if (!app.requestSingleInstanceLock()) {
         });
       }
     }
-    require('./ftp-bridge.cjs').install({ipcMain,BrowserWindow,shell,icon});
+    require('./ftp-bridge.cjs').install({ipcMain,BrowserWindow,session,shell,icon});
     protocol.handle('xiaogua', serveAsset);
     session.defaultSession.setPermissionRequestHandler((_contents, _permission, reply) => reply(false));
     session.defaultSession.setPermissionCheckHandler(() => false);
